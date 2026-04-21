@@ -52,8 +52,14 @@ export default function App() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [expandedDoc, setExpandedDoc] = useState<string | null>(null);
+  const [apiKey, setApiKey] = useState<string>(() => localStorage.getItem('gemini_api_key') || '');
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    localStorage.setItem('gemini_api_key', apiKey);
+  }, [apiKey]);
 
   const handleIdentityChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -84,7 +90,7 @@ export default function App() {
 
     try {
       for (const type of selectedDocs) {
-        const content = await generateDocument(type, identity);
+        const content = await generateDocument(type, identity, apiKey);
         const doc: GeneratedDoc = {
           id: Math.random().toString(36).substr(2, 9),
           type,
@@ -300,6 +306,42 @@ export default function App() {
               </>
             )}
           </button>
+
+          {/* API Key Settings */}
+          <div className="mt-8 border-t border-white/10 pt-6">
+            <button 
+              onClick={() => setIsSettingsOpen(!isSettingsOpen)}
+              className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-white/50 hover:text-white transition-colors"
+            >
+              <Settings className="w-4 h-4" />
+              <span>Pengaturan API</span>
+              <ChevronDown className={cn("w-3 h-3 transition-transform", isSettingsOpen && "rotate-180")} />
+            </button>
+            
+            <AnimatePresence>
+              {isSettingsOpen && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  className="overflow-hidden"
+                >
+                  <div className="input-group mt-4 mb-0">
+                    <label>Gemini API Key (Opsional)</label>
+                    <input 
+                      type="password"
+                      placeholder="Masukkan API Key Anda..."
+                      value={apiKey}
+                      onChange={(e) => setApiKey(e.target.value)}
+                    />
+                    <p className="text-[9px] text-white/40 mt-2 leading-tight">
+                      Kosongkan untuk menggunakan kuota sistem. API key disimpan secara lokal di browser Anda.
+                    </p>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
       </aside>
 

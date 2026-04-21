@@ -1,11 +1,11 @@
 import { GoogleGenAI } from "@google/genai";
 import { Identity, DocType } from "../types";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
-
 const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
 
-async function generateWithRetry(prompt: string, retries = 3): Promise<string> {
+async function generateWithRetry(prompt: string, apiKey: string, retries = 3): Promise<string> {
+  const ai = new GoogleGenAI({ apiKey: apiKey || process.env.GEMINI_API_KEY || "" });
+  
   let lastError: any;
   for (let i = 0; i < retries; i++) {
     try {
@@ -28,7 +28,7 @@ async function generateWithRetry(prompt: string, retries = 3): Promise<string> {
   throw lastError;
 }
 
-export async function generateDocument(type: DocType, identity: Identity): Promise<string> {
+export async function generateDocument(type: DocType, identity: Identity, userApiKey?: string): Promise<string> {
   const prompt = `
     ROLE: Sistem Pakar Administrasi Guru Madrasah berbasis Kurikulum Merdeka.
     REFERENSI WAJIB: 
@@ -55,5 +55,5 @@ export async function generateDocument(type: DocType, identity: Identity): Promi
     OUTPUT: Berikan konten dokumen saja tanpa komentar tambahan.
   `;
 
-  return generateWithRetry(prompt);
+  return generateWithRetry(prompt, userApiKey || "");
 }
